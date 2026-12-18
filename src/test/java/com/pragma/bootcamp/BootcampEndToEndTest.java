@@ -35,6 +35,7 @@ import java.util.Map;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -81,7 +82,7 @@ class BootcampEndToEndTest {
             return Mono.just(new BootcampEntity(1L, e.getName(), e.getDescription(), e.getLaunchDate(), e.getDuration()));
         });
         when(capabilityGatewayPort.associateCapabilitiesToBootcamp(eq(1L), eq(capIds), any())).thenReturn(Mono.empty());
-        when(reportGatewayPort.sendBootcampReportAsync(any(), any())).thenReturn(Mono.empty());
+        lenient().when(reportGatewayPort.sendBootcampReportAsync(any(), any())).thenReturn(Mono.empty());
 
         webTestClient.post()
                 .uri(RouterRest.BOOTCAMPS_PATH)
@@ -146,7 +147,7 @@ class BootcampEndToEndTest {
                 .thenReturn(Mono.just(new BootcampEntity(1L, "Bootcamp 1", "Desc", LocalDate.of(2026, 6, 1), 30)));
         when(capabilityGatewayPort.deleteCapabilitiesByBootcampId(eq(1L), any())).thenReturn(Mono.empty());
         when(bootcampRepository.deleteById(1L)).thenReturn(Mono.empty());
-        when(reportGatewayPort.deleteBootcampReportAsync(eq(1L), any())).thenReturn(Mono.empty());
+        lenient().when(reportGatewayPort.deleteBootcampReportAsync(eq(1L), any())).thenReturn(Mono.empty());
 
         webTestClient.delete()
                 .uri("/api/v1/bootcamps/1")
