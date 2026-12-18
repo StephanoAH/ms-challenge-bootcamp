@@ -19,13 +19,13 @@ import org.springframework.web.reactive.function.server.ServerResponse;
 import static org.springframework.web.reactive.function.server.RequestPredicates.DELETE;
 import static org.springframework.web.reactive.function.server.RequestPredicates.GET;
 import static org.springframework.web.reactive.function.server.RequestPredicates.POST;
+import static org.springframework.web.reactive.function.server.RequestPredicates.queryParam;
 import static org.springframework.web.reactive.function.server.RouterFunctions.route;
 
 @Configuration
 public class RouterRest {
 
     public static final String BOOTCAMPS_PATH = "/api/v1/bootcamps";
-    public static final String BOOTCAMPS_BY_IDS_PATH = "/api/v1/bootcamps/by-ids";
     public static final String BOOTCAMP_BY_ID_PATH = "/api/v1/bootcamps/{id}";
 
     @Bean
@@ -83,8 +83,8 @@ public class RouterRest {
     })
     public RouterFunction<ServerResponse> routerFunction(BootcampHandlerImpl handler) {
         return route(POST(BOOTCAMPS_PATH), handler::registerBootcamp)
+                .andRoute(GET(BOOTCAMPS_PATH).and(queryParam("ids", value -> true)), handler::getBootcampsByIds)
                 .andRoute(GET(BOOTCAMPS_PATH), handler::listBootcamps)
-                .andRoute(GET(BOOTCAMPS_BY_IDS_PATH), handler::getBootcampsByIds)
                 .andRoute(GET(BOOTCAMP_BY_ID_PATH), handler::getBootcampById)
                 .andRoute(DELETE(BOOTCAMP_BY_ID_PATH), handler::deleteBootcamp);
     }

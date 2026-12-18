@@ -26,9 +26,9 @@ public class ReportGatewayAdapter implements ReportGatewayPort {
         List<CapabilitySummary> caps = bootcamp.capabilities() != null
                 ? bootcamp.capabilities() : Collections.emptyList();
         long uniqueTechCount = caps.stream()
-                .filter(c -> c.technologies() != null)
-                .flatMap(c -> c.technologies().stream())
-                .map(t -> t.id())
+                .filter(capability -> capability.technologies() != null)
+                .flatMap(capability -> capability.technologies().stream())
+                .map(technology -> technology.id())
                 .distinct()
                 .count();
 
@@ -47,6 +47,7 @@ public class ReportGatewayAdapter implements ReportGatewayPort {
         return reportWebClient.post()
                 .uri("/api/v1/reports/bootcamps")
                 .header(X_MESSAGE_ID, messageId != null ? messageId : "")
+                .header("X-Internal-Call", "true")
                 .contentType(MediaType.APPLICATION_JSON)
                 .bodyValue(payload)
                 .retrieve()
@@ -62,6 +63,7 @@ public class ReportGatewayAdapter implements ReportGatewayPort {
         return reportWebClient.delete()
                 .uri("/api/v1/reports/bootcamps/{bootcampId}", bootcampId)
                 .header(X_MESSAGE_ID, messageId != null ? messageId : "")
+                .header("X-Internal-Call", "true")
                 .retrieve()
                 .toBodilessEntity()
                 .then()

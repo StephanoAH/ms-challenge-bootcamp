@@ -47,7 +47,7 @@ public class BootcampUseCase implements BootcampServicePort {
                     // HU 8: Registro de reporte de manera asíncrona sin afectar el rendimiento del registro
                     reportGatewayPort.sendBootcampReportAsync(created, messageId)
                             .subscribeOn(Schedulers.boundedElastic())
-                            .subscribe(v -> {}, ex -> {});
+                            .subscribe(ignored -> {}, error -> {});
                 });
     }
 
@@ -108,9 +108,9 @@ public class BootcampUseCase implements BootcampServicePort {
                 .switchIfEmpty(Mono.error(new BusinessException(TechnicalMessage.BOOTCAMP_NOT_FOUND)))
                 .flatMap(existing -> capabilityGatewayPort.deleteCapabilitiesByBootcampId(id, messageId)
                         .then(bootcampPersistencePort.deleteById(id)))
-                .doOnSuccess(v -> reportGatewayPort.deleteBootcampReportAsync(id, messageId)
+                .doOnSuccess(ignored -> reportGatewayPort.deleteBootcampReportAsync(id, messageId)
                         .subscribeOn(Schedulers.boundedElastic())
-                        .subscribe(x -> {}, ex -> {}));
+                        .subscribe(ignoredResult -> {}, error -> {}));
     }
 
     private Mono<List<CapabilitySummary>> verifyCapabilitiesExist(List<Long> capabilityIds, String messageId) {
@@ -200,9 +200,9 @@ public class BootcampUseCase implements BootcampServicePort {
     private List<Bootcamp> enrichWithCapabilities(List<Bootcamp> bootcamps,
                                                   Map<Long, List<CapabilitySummary>> capMap) {
         return bootcamps.stream()
-                .map(b -> new Bootcamp(
-                        b.id(), b.name(), b.description(), b.launchDate(), b.duration(),
-                        null, capMap.getOrDefault(b.id(), Collections.emptyList())
+                .map(bootcamp -> new Bootcamp(
+                        bootcamp.id(), bootcamp.name(), bootcamp.description(), bootcamp.launchDate(), bootcamp.duration(),
+                        null, capMap.getOrDefault(bootcamp.id(), Collections.emptyList())
                 ))
                 .toList();
     }

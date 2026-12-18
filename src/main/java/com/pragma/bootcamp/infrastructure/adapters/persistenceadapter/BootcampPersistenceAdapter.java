@@ -36,7 +36,7 @@ public class BootcampPersistenceAdapter implements BootcampPersistencePort {
     @Override
     public Mono<Boolean> existsByName(String name) {
         return repository.findByName(name)
-                .map(e -> true)
+                .map(entity -> true)
                 .defaultIfEmpty(false)
                 .onErrorMap(ex -> new TechnicalException(ex, TechnicalMessage.INTERNAL_ERROR_IN_ADAPTERS));
     }

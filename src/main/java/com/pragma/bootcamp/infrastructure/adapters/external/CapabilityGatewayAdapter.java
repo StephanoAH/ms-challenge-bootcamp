@@ -40,8 +40,9 @@ public class CapabilityGatewayAdapter implements CapabilityGatewayPort {
         }
         String ids = capabilityIds.stream().map(String::valueOf).collect(Collectors.joining(","));
         return capabilityWebClient.get()
-                .uri(uriBuilder -> uriBuilder.path("/api/v1/capabilities/by-ids").queryParam("ids", ids).build())
+                .uri(uriBuilder -> uriBuilder.path("/api/v1/capabilities").queryParam("ids", ids).build())
                 .header(X_MESSAGE_ID, messageId != null ? messageId : "")
+                .header("X-Internal-Call", "true")
                 .retrieve()
                 .bodyToMono(CAP_LIST_TYPE)
                 .flatMapMany(resp -> Flux.fromIterable(resp != null && resp.getData() != null
@@ -56,6 +57,7 @@ public class CapabilityGatewayAdapter implements CapabilityGatewayPort {
         return capabilityWebClient.post()
                 .uri("/api/v1/capabilities/bootcamps/{bootcampId}", bootcampId)
                 .header(X_MESSAGE_ID, messageId != null ? messageId : "")
+                .header("X-Internal-Call", "true")
                 .contentType(MediaType.APPLICATION_JSON)
                 .bodyValue(Map.of("capabilityIds", capabilityIds))
                 .retrieve()
@@ -72,6 +74,7 @@ public class CapabilityGatewayAdapter implements CapabilityGatewayPort {
         return capabilityWebClient.get()
                 .uri("/api/v1/capabilities/bootcamps/{bootcampId}", bootcampId)
                 .header(X_MESSAGE_ID, messageId != null ? messageId : "")
+                .header("X-Internal-Call", "true")
                 .retrieve()
                 .bodyToMono(CAP_LIST_TYPE)
                 .flatMapMany(resp -> Flux.fromIterable(resp != null && resp.getData() != null
@@ -90,6 +93,7 @@ public class CapabilityGatewayAdapter implements CapabilityGatewayPort {
         return capabilityWebClient.get()
                 .uri(uriBuilder -> uriBuilder.path("/api/v1/capabilities/bootcamps").queryParam("bootcampIds", ids).build())
                 .header(X_MESSAGE_ID, messageId != null ? messageId : "")
+                .header("X-Internal-Call", "true")
                 .retrieve()
                 .bodyToMono(BATCH_TYPE)
                 .map(resp -> {
@@ -111,6 +115,7 @@ public class CapabilityGatewayAdapter implements CapabilityGatewayPort {
         return capabilityWebClient.delete()
                 .uri("/api/v1/capabilities/bootcamps/{bootcampId}", bootcampId)
                 .header(X_MESSAGE_ID, messageId != null ? messageId : "")
+                .header("X-Internal-Call", "true")
                 .retrieve()
                 .toBodilessEntity()
                 .then()
@@ -122,7 +127,7 @@ public class CapabilityGatewayAdapter implements CapabilityGatewayPort {
         List<TechnologySummary> techs = dto.getTechnologies() == null
                 ? Collections.emptyList()
                 : dto.getTechnologies().stream()
-                .map(t -> new TechnologySummary(t.getId(), t.getName()))
+                .map(technology -> new TechnologySummary(technology.getId(), technology.getName()))
                 .toList();
         return new CapabilitySummary(dto.getId(), dto.getName(), dto.getDescription(), techs);
     }
